@@ -1,3 +1,4 @@
+#include "HardwareSerial.h"
 /*
 Fonctions afficheur pour la partie éxécution de la séquence
 */
@@ -162,8 +163,10 @@ void display_basic(void) {
 @brief Fonction qui affiche un message d'erreur si la sonde de température DS12B20 n'est pas branchée
 */
 void display_run_error(void) {
+  Serial.println("No Sensor Basic ?????");
   u8g2.firstPage();
   do {
     u8g2.drawStr(0, 50, "Sonde non presente");      
+  
   } while (u8g2.nextPage());
 }        

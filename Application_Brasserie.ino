@@ -1,5 +1,5 @@
 /**
-* @file /home/roger/Nextcloud/Documents/Linux_kunheim/Cours/Mercred_2025_2026/Application_Brasserie_18_3/Application_Brasserie_18_3.ino
+* @file /home/roger/Nextcloud/Documents/Linux_kunheim/Cours/Mercred_2025_2026/Application_Brasserie_18_4/Application_Brasserie_18_4.ino
 *
 * @mainpage Logiciel de contrôle de la température et de la durée des paliers pour une unité de brassage de bière
 
@@ -8,7 +8,7 @@
 *sonde PT100 ou une sonde DS12B20 et du contrôle du chauffage par un relais électronique.
 *Associé au système est le périphérique carte de contôle pour imprimante 3D comprenant comme éléments
 *un afficheur graphique, un encodeur rotatif, un lecteur de carte SD et un bouton poussoir.
-*Le logiciel gère plusieurs séquences de brassage comprenant 4 paliers dont la tmpérature et la durée 
+*Le logiciel gère plusieurs séquences de brassage comprenant 4 paliers dont la température et la durée 
 *peuvent être fixées.
 *
 * @section circuit Circuit
@@ -37,7 +37,7 @@
 * - Mise en mémoire SPIFF et lecture de la mémoire des valeurs suivantes :
 *   - Ajout de la température initiale
 *   - Ajout des paramètres pour la sonde PT100 : pente et ordonnée à l'origine
-* - _3 correction du bug changement de régime PID enlever la fonction abs()
+*   - Correction du bug changement de régime PID enlever la fonction abs()
 *
 * @section todo TODO
 * - Ajout du systéme de sécurité
@@ -45,7 +45,7 @@
 *
 * @section author Author
 * - Première version Roger Zink pour club informatique Linux Kunheim le 13/01/2023.
-* - Dernière modification par Roger Zink le 05/06/2024.
+* - Dernière modification par Roger Zink le 12/01/2026.
 *
 * Copyright
 */
@@ -66,7 +66,7 @@
 #include <Wire.h>
 #endif
 
-#define PROG_NAME "Application_Brasserie_18_3" ///< Nom du programme
+#define PROG_NAME "Application_Brasserie_18_4" ///< Nom du programme
 
 //#define PT100           ///< si défini la sonde PT100 est utilisée si non c'est la sonde DS18B20
 #define EEPROM_SIZE 12  ///< Taille d'un enrégistrement en EEPROM
@@ -74,9 +74,14 @@
 #define CONS_VAL 5      ///< Nombre maximum de palier par séquence
 
 // Définition des GPIO pour l'encodeur
-#define ENC_A  26     //26        ///< GPIO26
+/*#define ENC_A  26     //26        ///< GPIO26
 #define ENC_B  27     //25        ///< GPIO25
 #define ENC_BTN  34   //27      ///< GPIO27
+*/
+#define ENC_A  26     //26        ///< GPIO26
+#define ENC_B  25     //25        ///< GPIO25
+#define ENC_BTN  27   //27      ///< GPIO27
+
 #define STARTBUTTON 4   ///< GPIO4
 
 /// Formatage de l'espace SPIFFS si non formaté, n'est en principe utilisé qu'une seule fois
@@ -172,7 +177,7 @@ boolean variationTemp = true;                           ///< = 1 si consigne tem
 
 // variables pour enrégistrement sur la carte SD
 unsigned long lastSDTime;                               ///< compteur pour enrégistrement sur carte SD
-unsigned long saveSDDelay = 20000;                      ///< Fréquence d'enrégistrement' sur carte SD em msec
+unsigned long saveSDDelay = 30000;                      ///< Fréquence d'enrégistrement sur carte SD em msec
 
 // Inclusion des autres onglets dans le programme principal
 #include "storage.h"
@@ -237,20 +242,20 @@ void setup(void) {
   u8g2_prepare();
   
 
-  // Montage du système de fichiers SPIFFS en mode formatage si non existant
+  /// Montage du système de fichiers SPIFFS en mode formatage si non existant
   if(!SPIFFS.begin(FORMAT_SPIFFS_IF_FAILED)){
     Serial.println("SPIFFS Mount Failed");
     return;
   }
   
-  // Montage du système de fichiers SPIFFS en mode formatage si existant 
+  /// Montage du système de fichiers SPIFFS en mode formatage si existant 
   if (SPIFFS.begin()) {
     Serial.println(F("SPIFFS system mounted with success"));
   } else {
     Serial.println(F("An Error has occurred while mounting SPIFFS"));
   }
   
-  // Définition des GPIOS de l'encodeur en entrées
+  /// Définition des GPIOS de l'encodeur en entrées
   pinMode(ENC_A, INPUT_PULLUP);
   pinMode(ENC_B, INPUT_PULLUP);
   pinMode(ENC_BTN, INPUT_PULLUP);
@@ -259,20 +264,20 @@ void setup(void) {
   digitalWrite(RelayPin, HIGH);
   pinMode(SD_CS_PIN, OUTPUT);
   
-  // Définition des Interruptions générées par l'encodeur
+  /// Définition des Interruptions générées par l'encodeur
   attachInterrupt(digitalPinToInterrupt(ENC_A), read_encoder, CHANGE);
   attachInterrupt(digitalPinToInterrupt(ENC_B), read_encoder, CHANGE);
   
-  // Définition des paramètres de l'ADC, si utilisé
+  /// Définition des paramètres de l'ADC, si utilisé
   analogReadResolution(12);
   analogSetAttenuation(ADC_11db);
     
-  // Lecture des valeurs initiales dans l'EEPROM
+  /// Lecture des valeurs initiales dans l'EEPROM
   valeurInitiale = readEEPROM();
   currentSeq = valeurInitiale.lastseq;
   totalSeq = valeurInitiale.totalSeq;
   
-  // Lecture des données dans le système de fichier SPIFFS pour la séquence active
+  /// Lecture des données dans le système de fichier SPIFFS pour la séquence active
   readFromFile(currentSeq);
   
   
@@ -287,8 +292,8 @@ void setup(void) {
   
   initSDCard();
   
-  // If the data.txt file doesn't exist
-  // Create a file on the SD card and write the data labels
+  /// If the data.txt file doesn't exist
+  /// Create a file on the SD card and write the data labels
   File file = SD.open("/data.txt");
   Serial.println(valeurInitiale.state);
   if(!file) {
@@ -310,7 +315,7 @@ void setup(void) {
   //counter = duree_strings[valeurInitiale.statenum];
   //valeurInitiale.stateTime = 0;
   
-  // Initialisation du PID  
+  /// Initialisation du PID  
   windowStartTime = millis();
   //tell the PID to range between 0 and the full window size
   myPID.SetOutputLimits(0, WindowSize);
@@ -332,7 +337,7 @@ void setup(void) {
   paramFile.close();
   Serial.println();
   
-  // Affichage des paramètres du PID lus sur la carte SD et utilisés
+  /// - Affichage dans moniteur des paramètres du PID lus sur la carte SD et utilisés
   Serial.println("Paramètres PID");
   Serial.println("==============");
   Serial.print("Kp = ");
@@ -368,10 +373,10 @@ void setup(void) {
   Serial.print("Kd = ");
   Serial.println(myPID.GetKd());
   Serial.println();
-  
+
   readTabSD();
 
-  // Si bouton Start appuyé depuis plus de 20 secondes entrer dans le mode calibration
+  /// Si bouton Start appuyé depuis plus de 20 secondes entrer dans le mode calibration
   if (!digitalRead(STARTBUTTON)){
     long waitCal = millis();
     calMode = false;
@@ -383,6 +388,7 @@ void setup(void) {
   }
   
   configFromFile();
+  
   Serial.println();
   Serial.print("ADC_LUT Size = ");
   Serial.println(sizeof(ADC_LUT));
@@ -396,14 +402,15 @@ void setup(void) {
 
 void loop(void) {
 
-// Entrée en mode calibration
+/// Entrée en mode calibration
 /*  while (calMode) {
     Serial.println("Calibrating mode");
     //display_cal_menu();
     Menu_Calibration();
   }
 */
-// Entrée en mode base si le système ne s'est pas mis en mode arrêt par coupure de courant
+/// Entrée en mode base si le système ne s'est pas mis en mode arrêt par coupure de courant
+  //valeurInitiale.state = false;
   if (!valeurInitiale.state) {
     functionBasic();
   }
@@ -415,16 +422,17 @@ void loop(void) {
   }
   while (true);
   */
+  
   //calMode = true;
 
-// Entrée en mode setting si le système ne s'est pas mis en mode arrêt par coupure de courant
+/// Entrée en mode setting si le système ne s'est pas mis en mode arrêt par coupure de courant
 
   while (!valeurInitiale.state) {
     functionSetting();
   }
   
-  // Entrée en mode mise en route de la séquence ou reprise au point d'arrêt en cas de coupure du courant
-  // Initialisation de la séquence au premier palier (uniquement exécuté à la première entrée) 
+  /// Entrée en mode mise en route de la séquence ou reprise au point d'arrêt en cas de coupure du courant
+  /// Initialisation de la séquence au premier palier (uniquement exécuté à la première entrée) 
   if (firstRun == true) {
     //valeurInitiale.statenum = 1;
     Serial.print("/sequence = ");
@@ -455,7 +463,7 @@ void loop(void) {
     searchDS18B20();
   #endif
   
-  // Mesure
+  /// Mesure
   #ifdef PT100
   temp_mesuree = PT_Mesure_Temp()* pente + ordOrigine;
   #else
@@ -464,23 +472,23 @@ void loop(void) {
   
   if ((millis() - lastSDTime) >= saveSDDelay) {
   
-    //Concatenate all info separated by semicolon
+    /// Concatenate all info separated by semicolon
     dataMessage = String(millis()/1000) + ";" + String(Setpoint) + ";"
     + String(temp_mesuree) + ";" + String(Output) + "\r\n";
     dataMessage.replace('.' , ',');
     Serial.print("Saving data: ");
     Serial.print(dataMessage);
 
-    //Append the data to file
+    /// Append the data to file
     appendFile(SD, "/data.txt", dataMessage.c_str());
 
     lastSDTime = millis();
   }
   
-  // Passage de la valeur de la température en entrée au régulateur PID
+  /// Passage de la valeur de la température en entrée au régulateur PID
   Input = temp_mesuree;
   
-  if(abs(Setpoint - Input) < gapVal){
+  if((Setpoint - Input) < gapVal){
     myPID.SetTunings(Kp1, Ki1, Kd1, P_ON_M);
   }  
   else{
@@ -550,10 +558,10 @@ void loop(void) {
       }
   }
   
-  // affichage de tous les paramètres (consignes et actuels)
+  /// affichage de tous les paramètres (consignes et actuels)
   display_run();
 
-  // Lancement du régulateur PID
+  /// Lancement du régulateur PID
   myPID.Compute();
   
   
@@ -561,6 +569,7 @@ void loop(void) {
   //Serial.println(Output, 1);
   //Serial.println("-------------------------------");
   
+  /// Contrôle du relais
   if (millis() - windowStartTime >= WindowSize)
     windowStartTime = millis();
     

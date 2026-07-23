@@ -7,12 +7,12 @@
 // Variables
 // Paramètres de contrôle du PID
 double Kp = 300.0,                          ///< paramètre proportionnel mode agressif
-       Ki = 0.25,                         ///< paramètre intégral mode agressif
-       Kd = 0.2;                          ///< paramètre différentiel mode agressif
+       Ki = 0.5,                         ///< paramètre intégral mode agressif
+       Kd = 0.0;                          ///< paramètre différentiel mode agressif
 
-double Kp1 = 150.0,                         ///< paramètre proportionnel mode modéré
-       Ki1 = 0.12,                        ///< paramètre intégral mode modéré
-       Kd1 = 0.1;                           ///< paramètre différentiel mode modéré
+double Kp1 = 600.0,                         ///< paramètre proportionnel mode modéré
+       Ki1 = 0.5,                        ///< paramètre intégral mode modéré
+       Kd1 = 0.0;                           ///< paramètre différentiel mode modéré
 
 double gapVal = 2.0;                      ///< Différence entre température et consigne pour le passage d'un mode à l'autre
 

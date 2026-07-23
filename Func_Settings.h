@@ -213,7 +213,7 @@ void functionBasic() {
     if (editMode) {
       basicEncoder();  
     }
-    
+
     display_basic();
     
       

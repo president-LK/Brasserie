@@ -29,7 +29,7 @@ void initSDCard(){
       u8g2.drawStr(5, 50, "Inserer une carte SD");
       u8g2.nextPage();
       delay(100);
-    }while (true);
+    }while (!SD.begin(SD_CS_PIN, SPI2));
     return;
   }
   else {

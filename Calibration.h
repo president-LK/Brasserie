@@ -360,16 +360,17 @@ void geneLUT() {
 
 
 /**
-@brief Lecture du fichier "/table.txt" su la carte SD et mise dans le tableu "LUT"
+@brief Lecture du fichier "/table.txt" sur la carte SD et mise dans le tableu "LUT"
 
 Le résultat de la linéarisation de l'ADC de l'ESP32 est stocké sur la carte SD. Cette fonction est appelée lors de chaque lancement du système.
 Elle lit ce tableau sur la carte SD et l'installe dans le tableau de linéarisation "ADC_LUT"
 
 */
 void readTabSD() {
-  for (int i ; i<409+6; i++)
+  for (int i = 0 ; i < 4096; i++)
     ADC_LUT[i] = 0;
     
+
   Serial.println();
   String inMessage = "";
   char readChar;

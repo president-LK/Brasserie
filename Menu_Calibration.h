@@ -1,7 +1,4 @@
-/**
-* @file /home/roger/Nextcloud/Documents/Linux_kunheim/Cours/Sessions_2022_2023/Controleur_brasseur/Logiciel_Application/Application_Brasserie_18_2/Menu_Calibration.h
-*
-*
+/*
 * @brief Menu de sélection des modules de calibrage
 *
 * - RT clock DS3231\n

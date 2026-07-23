@@ -1,8 +1,5 @@
 #include "HardwareSerial.h"
-/**
-* @file /home/roger/Nextcloud/Documents/Linux_kunheim/Cours/Sessions_2022_2023/Controleur_brasseur/Logiciel_Application/Application_Brasserie_18/Mesure_Temp_PT100.h
-*
-*
+/*
 * @brief Fonctions pour la mesure de la température avec capteur PT100
 *
 * mesure alternative de la température à l'aide d'une PT100\n
