@@ -203,6 +203,7 @@ unsigned long saveSDDelay = 30000;                      ///< Fréquence d'enrég
 #include "Func_Settings.h"
 #include "Calibration.h"
 #include "Menu_Calibration.h"
+#include "Modification_ADC_PT100.h"
 
 // Fonctions
 
@@ -380,7 +381,7 @@ void setup(void) {
   Serial.println("Paramètre démarrage PID");
   Serial.println("=======================");
   Serial.print("Démarage à consigne - ");
-  Serial.println(pidValVal);
+  Serial.println(pidVal);
   Serial.println();
   
   Serial.println("Paramètres PID utilisés");
