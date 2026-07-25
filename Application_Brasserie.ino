@@ -1,5 +1,5 @@
 /**
-* @file /home/roger/Nextcloud/Documents/Linux_kunheim/Cours/Mercred_2025_2026/Application_Brasserie_18_4/Application_Brasserie_18_4.ino
+* @file /home/roger/Nextcloud/Documents/Linux_kunheim/Cours/Mercred_2025_2026/Application_Brasserie_18_5/Application_Brasserie_18_5.ino
 *
 * @mainpage Logiciel de contrôle de la température et de la durée des paliers pour une unité de brassage de bière
 
@@ -39,9 +39,22 @@
 *   - Ajout des paramètres pour la sonde PT100 : pente et ordonnée à l'origine
 *   - Correction du bug changement de régime PID enlever la fonction abs()
 *
+* - Modification version 18_5 :
+* - Modification du PID
+* - Les paramètres du PID sont dans une ligne de texte sur la carte SD :
+*   - Le nom du fichier est param.txt
+*   - Les valeurs sont Kp, Ki, Kd pour la phase 1 suivis de Kp, Ki, Kd pour la phase 2 et finalement le Delta 
+*     de la Température de passage de la phase 1 à la phase 2 les valeurs sont séparées par des ";"
+*   - Exemple 50.0;0.7;0.0;600.0;0.5;0.0;2.0
+*   - Les paramètres sont lus au démarrage et utilisés pour le cycle
+*   - Dans la version 18_5 nous ajoutons une valeur supplémentaire pour le démarrage de la phase 1 
+*   - Avant ce delta de température, le chauffage tourne à plein régime
+*
 * @section todo TODO
 * - Ajout du systéme de sécurité
 * - Ajout de la connexion WIFi
+* - Revoir la mesure par la PT100 en ne linéarisant pas l'ADC, mais en évitant la bas de la plage de mesure
+*   qui pose problème, le reste étant linéaire. L'ampli opérationnel nous permet de changer la valeur en conséquence
 *
 * @section author Author
 * - Première version Roger Zink pour club informatique Linux Kunheim le 13/01/2023.
@@ -66,7 +79,7 @@
 #include <Wire.h>
 #endif
 
-#define PROG_NAME "Application_Brasserie_18_4" ///< Nom du programme
+#define PROG_NAME "Application_Brasserie_18_5" ///< Nom du programme
 
 //#define PT100           ///< si défini la sonde PT100 est utilisée si non c'est la sonde DS18B20
 #define EEPROM_SIZE 12  ///< Taille d'un enrégistrement en EEPROM
@@ -364,6 +377,12 @@ void setup(void) {
   Serial.println(gapVal);
   Serial.println();
 
+  Serial.println("Paramètre démarrage PID");
+  Serial.println("=======================");
+  Serial.print("Démarage à consigne - ");
+  Serial.println(pidValVal);
+  Serial.println();
+  
   Serial.println("Paramètres PID utilisés");
   Serial.println("=======================");
   Serial.print("Kp = ");
@@ -564,6 +583,8 @@ void loop(void) {
   /// Lancement du régulateur PID
   myPID.Compute();
   
+  if((Setpoint - Input) > pidVal)
+    Output = 5000.0;
   
   //Serial.print("Output value = ");
   //Serial.println(Output, 1);

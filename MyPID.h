@@ -16,6 +16,8 @@ double Kp1 = 600.0,                         ///< paramètre proportionnel mode m
 
 double gapVal = 2.0;                      ///< Différence entre température et consigne pour le passage d'un mode à l'autre
 
+double pidVal = 4.0;                      ///< Différence entre température et consigne pour le démarrage effectif du contrôle pid
+
 // Variables d'entrée pour le PID
 double Setpoint,                          ///< Consigne                                  
        Input,                             ///< Valeur de la température mesurée
@@ -87,6 +89,10 @@ void parseParam(String dataMessage) {
   fromPos = toPos + 1;
   helpString = dataMessage.substring(fromPos, dataMessage.length());
   gapVal = helpString.toDouble();
+  
+  fromPos = toPos + 1;
+  helpString = dataMessage.substring(fromPos, dataMessage.length());
+  pidVal = helpString.toDouble();
 }
 
 /** 
@@ -133,5 +139,7 @@ void basicPID() {
     myPID.SetTunings(Kp, Ki, Kd, P_ON_M);
   }
   myPID.Compute();
+  if((Setpoint - Input) > pidVal)
+    Output = 5000.0;
   controlRelay();
 }
